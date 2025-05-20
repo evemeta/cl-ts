@@ -6,7 +6,7 @@
     "importHelpers": true,
     "isolatedModules": true,
     "lib": [
-      "es2022"
+      "dom", "esnext"
     ],
     "module": "nodenext",
     "moduleResolution": "nodenext",

@@ -1,19 +1,15 @@
 {
   "name": "@evemeta/tscl",
   "version": "0.0.1",
-  "private": true,
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    "./package.json": "./package.json",
-    ".": {
-      "development": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
-  },
-  "dependencies": {}
+  "private": false,
+  "type": "commonjs",
+  "main": "./index.js",
+  "dependencies": {
+    "@protobuf-ts/grpcweb-transport": "^2.10.0",
+    "@protobuf-ts/runtime": "^2.10.0",
+    "@protobuf-ts/runtime-rpc": "^2.10.0",
+    "check-types": "^11.2.3",
+    "mobx": "^6.9.0",
+    "rxjs": "^7.8.1"
+  }
 }

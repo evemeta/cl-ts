@@ -2,11 +2,26 @@
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import * as path from 'path';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/libs/tscl',
-  plugins: [dts({ entryRoot: 'src', tsconfigPath: path.join(__dirname, 'tsconfig.lib.json') })],
+  plugins: [
+    dts({ entryRoot: 'src', tsconfigPath: path.join(__dirname, 'tsconfig.lib.json') }),
+    viteStaticCopy({
+      targets: [
+        {
+          src: '.npmrc',
+          dest: '',
+        },
+        {
+          src: 'package.json',
+          dest: '',
+        },
+      ],
+    }),
+  ],
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [ nxViteTsPaths() ],
@@ -14,7 +29,7 @@ export default defineConfig(() => ({
   // Configuration for building your library.
   // See: https://vitejs.dev/guide/build.html#library-mode
   build: {
-    outDir: './dist',
+    outDir: '../../dist/libs/tscl',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
@@ -23,11 +38,11 @@ export default defineConfig(() => ({
     lib: {
       // Could also be a dictionary or array of multiple entry points.
       entry: 'src/index.ts',
-      name: '@tscl/tscl',
+      name: '@evemeta/tscl',
       fileName: 'index',
       // Change this to the formats you want to support.
       // Don't forget to update your package.json as well.
-      formats: ['es' as const]
+      formats: ['es' as const, 'cjs' as const]
     },
     rollupOptions: {
       // External packages that should not be bundled into your library.
