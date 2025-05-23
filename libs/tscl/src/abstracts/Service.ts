@@ -7,32 +7,32 @@ import {
   pipe,
   retry,
   throwError,
-  timer,
+  timer
 } from 'rxjs';
-import { RpcError, UnaryCall } from '@protobuf-ts/runtime-rpc';
+import {RpcError, UnaryCall} from '@protobuf-ts/runtime-rpc';
 import {
   MethodInfo,
-  ServiceInfo,
+  ServiceInfo
 } from '@protobuf-ts/runtime-rpc/build/types/reflection-info';
-import { GrpcWebFetchTransport } from '@protobuf-ts/grpcweb-transport';
+import {GrpcWebFetchTransport} from '@protobuf-ts/grpcweb-transport';
 import {
   NextUnaryFn,
-  RpcInterceptor,
+  RpcInterceptor
 } from '@protobuf-ts/runtime-rpc/build/types/rpc-interceptor';
-import { RpcOptions } from '@protobuf-ts/runtime-rpc/build/types/rpc-options';
-import { IGetter } from '../interfaces/common/IGetter';
+import {RpcOptions} from '@protobuf-ts/runtime-rpc/build/types/rpc-options';
+import {IGetter} from '../interfaces/common/IGetter';
 
 export abstract class Service<TService extends ServiceInfo> {
   protected service: TService;
   protected serviceOperators?: MonoTypeOperatorFunction<any>[];
   private globalOperators?: MonoTypeOperatorFunction<any>[] = [
-    retryInternalServerErrorOperator(),
+    retryInternalServerErrorOperator()
   ];
 
   protected constructor(
     baseUrl: string,
     serviceClass: new (_transport: GrpcWebFetchTransport) => TService,
-    private tokenGetter?: IGetter<string | undefined>,
+    tokenGetter?: IGetter<string | undefined>,
     authorizationHeaderName: string = 'Authorization'
   ) {
     const authorizationTokenRpcInterceptor: RpcInterceptor = {
@@ -47,11 +47,11 @@ export abstract class Service<TService extends ServiceInfo> {
           options.meta[authorizationHeaderName] = 'Bearer ' + tokenGetter.val();
         }
         return next(method, input, options);
-      },
+      }
     };
     const grpcWebFetchTransport = new GrpcWebFetchTransport({
       baseUrl: baseUrl,
-      interceptors: [authorizationTokenRpcInterceptor],
+      interceptors: [authorizationTokenRpcInterceptor]
     });
     this.service = new serviceClass(grpcWebFetchTransport);
   }
@@ -64,7 +64,7 @@ export abstract class Service<TService extends ServiceInfo> {
   ) {
     const operators = [
       ...(this.serviceOperators ?? []),
-      ...(this.globalOperators ?? []),
+      ...(this.globalOperators ?? [])
     ];
 
     const a = args ? args : ({} as I);
@@ -85,7 +85,7 @@ export abstract class Service<TService extends ServiceInfo> {
 function retryInternalServerErrorOperator<T>(): MonoTypeOperatorFunction<T> {
   const retryDelay = 1000;
   const retryCount = 2;
-  const retryableRpcErrorCodes: string[] = ['RESOURCE_EXHAUSTED', 'INTERNAL'];
+  const retryableRpcErrorCodes: string[] = ['RESOURCE_EXHAUSTED', 'DEADLINE_EXCEEDED', 'INTERNAL', 'UNAVAILABLE'];
   return pipe(
     retry({
       count: retryCount,
@@ -98,7 +98,7 @@ function retryInternalServerErrorOperator<T>(): MonoTypeOperatorFunction<T> {
         }
         return throwError(() => error);
       },
-      resetOnSuccess: true,
+      resetOnSuccess: true
     })
   );
 }
