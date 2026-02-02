@@ -49,3 +49,38 @@ export const localStore = <LocalStoreState>(moduleName: string) => {
     }) as LocalStoreDeleter<LocalStoreState>,
   };
 };
+
+export const memoryStore = <LocalStoreState>(moduleName: string) => {
+  const makeKey = (key: string) => `${moduleName}_${key}`;
+
+  // per-instance store; if you want it shared across multiple memoryStore(moduleName)
+  // calls, use a global map instead (see comment below).
+  const mem = new Map<string, string>();
+
+  return {
+    setItem: ((key: string, value: any) => {
+      const valueJSON = JSON.stringify(value, (_k, v) =>
+        typeof v === 'bigint' ? v.toString() : v
+      );
+      mem.set(makeKey(key), valueJSON);
+    }) as LocalStoreSetter<LocalStoreState>,
+
+    getItem: ((key: string) => {
+      const valueJSON = mem.get(makeKey(key)) ?? null;
+
+      try {
+        return valueJSON && valueJSON !== 'undefined'
+          ? JSON.parse(valueJSON, (_k, v) =>
+            typeof v === 'string' && /^\d+$/.test(v) ? BigInt(v) : v
+          )
+          : undefined;
+      } catch (_e) {
+        throw new ActionCallError('Cannot get item from memory store');
+      }
+    }) as LocalStoreGetter<LocalStoreState>,
+
+    deleteItem: ((key: keyof LocalStoreState) => {
+      mem.delete(makeKey(String(key)));
+    }) as LocalStoreDeleter<LocalStoreState>,
+  };
+};
