@@ -4,6 +4,9 @@
   "private": false,
   "type": "commonjs",
   "main": "./index.js",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
   "dependencies": {
     "@protobuf-ts/grpcweb-transport": "^2.10.0",
     "@protobuf-ts/runtime": "^2.10.0",
