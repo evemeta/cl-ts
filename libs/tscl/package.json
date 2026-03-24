@@ -1,6 +1,6 @@
 {
   "name": "@evemeta/tscl",
-  "version": "0.0.3",
+  "version": "0.1.1",
   "private": false,
   "type": "commonjs",
   "main": "./index.js",

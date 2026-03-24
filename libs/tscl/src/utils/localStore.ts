@@ -50,6 +50,36 @@ export const localStore = <LocalStoreState>(moduleName: string) => {
   };
 };
 
+export const sessionStore = <LocalStoreState>(moduleName: string) => {
+  const makeKey = (key: string) => `${moduleName}_${key}`;
+
+  return {
+    setItem: ((key: string, value: any) => {
+      const valueJSON = JSON.stringify(value, (_k, v) =>
+        typeof v === 'bigint' ? v.toString() : v
+      );
+      sessionStorage.setItem(makeKey(key), valueJSON);
+    }) as LocalStoreSetter<LocalStoreState>,
+
+    getItem: ((key: string) => {
+      const valueJSON = sessionStorage.getItem(makeKey(key));
+      try {
+        return valueJSON && valueJSON !== 'undefined'
+          ? JSON.parse(valueJSON, (_k, v) =>
+            typeof v === 'string' && /^\d+$/.test(v) ? BigInt(v) : v
+          )
+          : undefined;
+      } catch (e) {
+        throw new ActionCallError('Cannot get item from session store');
+      }
+    }) as LocalStoreGetter<LocalStoreState>,
+
+    deleteItem: ((key: keyof LocalStoreState) => {
+      sessionStorage.removeItem(makeKey(String(key)));
+    }) as LocalStoreDeleter<LocalStoreState>,
+  };
+};
+
 export const memoryStore = <LocalStoreState>(moduleName: string) => {
   const makeKey = (key: string) => `${moduleName}_${key}`;
 
